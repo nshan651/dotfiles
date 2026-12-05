@@ -1,19 +1,15 @@
 #!/bin/sh
 # Launch coding agent.
-# guix package -p ~/.config/guix-extra-profiles/agent/agent -m ~/.dotfiles/ns/manifests/agent.scm
-
+# "$vm" -m 4096 -smp 4 -nic user,model=virtio-net-pci
 set -eu
 
-profile=${HOME}/.config/guix-extra-profiles/agent
-state=${HOME}/.local/share/sandbox
-mkdir -p "$profile" "$state"/{data,config,cache}
+vm=$(guix system vm \
+          -L ~/.dotfiles \
+          --share="$HOME/.config/opencode=/home/agent/.config/opencode" \
+          --share="$HOME/.cache/opencode=/home/agent/.cache/opencode" \
+          --share="$HOME/.local/share/opencode=/home/agent/.local/share/opencode" \
+          --share="$PWD=/workspace" \
+          --no-graphic \
+          ~/.dotfiles/ns/systems/vm/agent.scm)
 
-[ $# -gt 0 ] || set -- opencode
-
-exec guix shell -CNF --pure -p "$profile"/agent \
-     --share="$state/data=$HOME/.local/share/opencode" \
-     --share="$state/config=$HOME/.config/opencode" \
-     --share="$state/cache=$HOME/.cache/opencode" \
-     --preserve='^(TERM|COLORTERM|LANG|LC_.*)$' \
-     --preserve='^(ANTHROPIC|OPENAI|OPENROUTER|GROQ)_API_KEY$' \
-     -- env SSL_CERT_FILE='/etc/ssl/certs/ca-certificates.crt' "$@"
+"$vm" -m 4096 -smp 4 -nic user,model=virtio-net-pci
