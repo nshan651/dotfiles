@@ -121,6 +121,7 @@
    ;; AI.
    emacs-gptel
    emacs-agent-shell
+   emacs-whisper-el
 
    ;; Shell.
    emacs-eat

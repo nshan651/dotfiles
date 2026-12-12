@@ -1,0 +1,8 @@
+#!/bin/sh
+
+MACHINE="skywalker"
+
+[ -n "$1" ] && MACHINE="skywalker"
+
+rsync -rtvzhcP --exclude='.git/' --exclude='.env' \
+      ~/git/porto/ ${MACHINE}:~/git/porto/
