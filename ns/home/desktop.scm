@@ -123,6 +123,7 @@
 
    ;; File syncing
    syncthing-gtk
+   restic
 
    ;; Development
    ;; TODO: move this to a dedicated service-type!
