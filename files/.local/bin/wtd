@@ -1,0 +1,52 @@
+#!/bin/sh
+# Clean up worktrees and local-only branches
+
+if [ "$#" -eq 0 ]; then
+    echo "Usage: wtd <worktree-path> [...]" >&2
+    return 1
+fi
+
+failed=0
+
+echo "Fetching and pruning remote references..."
+git fetch --all --prune || return 1
+
+for path do
+    branch=$(git -C "$path" branch --show-current 2>/dev/null) || {
+        echo "Error: Invalid worktree: $path" >&2
+        failed=1
+        continue
+    }
+
+    if [ -z "$branch" ]; then
+        echo "Removing detached HEAD worktree: $path"
+        git worktree remove "$path" || failed=1
+        continue
+    fi
+
+    current_branch=$(git branch --show-current 2>/dev/null)
+
+    if [ "$branch" = "$current_branch" ]; then
+        echo "Error: Cannot remove current branch: $branch" >&2
+        failed=1
+        continue
+    fi
+
+    git worktree remove "$path" || {
+        failed=1
+        continue
+    }
+
+    if git for-each-ref --format='%(refname:short)' refs/remotes |
+        grep -F -x -q -- "origin/$branch"; then
+        echo "Keeping branch: $branch (remote exists)"
+        continue
+    fi
+
+    if git merge-base --is-ancestor "$branch" HEAD; then
+        git branch -d "$branch" &&
+            echo "Deleted branch: $branch" || failed=1
+    else
+        echo "Keeping branch: $branch (unmerged commits)"
+    fi
+done
