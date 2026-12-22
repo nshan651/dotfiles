@@ -1,15 +1,33 @@
 #!/bin/sh
-# Launch coding agent.
-# "$vm" -m 4096 -smp 4 -nic user,model=virtio-net-pci
+# Launch opencode in an isolated Guix container shell.
+#
+# -C container: private $HOME, only explicit shares/exposes visible
+# -N network:   API access + guix substitutes
+# -W nesting:   guix available inside so deps can be installed as needed
+#               e.g. `guix shell node python -- <cmd>`
 set -eu
 
-vm=$(guix system vm \
-          -L ~/.dotfiles \
-          --share="$HOME/.config/opencode=/home/agent/.config/opencode" \
-          --share="$HOME/.cache/opencode=/home/agent/.cache/opencode" \
-          --share="$HOME/.local/share/opencode=/home/agent/.local/share/opencode" \
-          --share="$PWD=/workspace" \
-          --no-graphic \
-          ~/.dotfiles/ns/systems/vm/agent.scm)
+# The stowed opencode config is a symlink into ~/.dotfiles; expose its target
+# so it resolves inside the container.
+DOTFILES_OPENCODE="$HOME/.dotfiles/files/.config/opencode"
 
-"$vm" -m 4096 -smp 4 -nic user,model=virtio-net-pci
+exec guix shell \
+  --container --network --nesting \
+  --share="$PWD" \
+  --share="$HOME/.config/opencode" \
+  --share="$HOME/.cache/opencode" \
+  --share="$HOME/.local/share/opencode" \
+  --expose="$DOTFILES_OPENCODE" \
+  --expose="$HOME/.config/git" \
+  --preserve='^TERM$|^COLORTERM$|^LANG$|^LC_' \
+  nss-certs \
+  git-minimal \
+  ripgrep \
+  curl \
+  coreutils \
+  findutils \
+  grep \
+  sed \
+  gawk \
+  opencode \
+  -- opencode --standalone "$@"
