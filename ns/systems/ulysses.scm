@@ -1,6 +1,7 @@
 (define-module (ns systems ulysses)
   #:use-module (ns systems base)
   #:use-module (ns home common)
+  #:use-module (ns home games)
   #:use-module (guix)
   #:use-module (guix channels)
   #:use-module (gnu)
@@ -37,25 +38,25 @@
     (device (uuid "1A01-9F14" 'fat))
     (type "vfat"))
    (file-system
-     (mount-point "/")
-     (device "/dev/mapper/cryptroot")
-     (type "btrfs")
-     (options "subvol=@,compress=zstd"))
+    (mount-point "/")
+    (device "/dev/mapper/cryptroot")
+    (type "btrfs")
+    (options "subvol=@,compress=zstd"))
    (file-system
-     (mount-point "/home")
-     (device "/dev/mapper/cryptroot")
-     (type "btrfs")
-     (options "subvol=@home,compress=zstd"))
+    (mount-point "/home")
+    (device "/dev/mapper/cryptroot")
+    (type "btrfs")
+    (options "subvol=@home,compress=zstd"))
    (file-system
-     (mount-point "/var")
-     (device "/dev/mapper/cryptroot")
-     (type "btrfs")
-     (options "subvol=@var,compress=zstd"))
+    (mount-point "/var")
+    (device "/dev/mapper/cryptroot")
+    (type "btrfs")
+    (options "subvol=@var,compress=zstd"))
    (file-system
-     (mount-point "/gnu")
-     (device "/dev/mapper/cryptroot")
-     (type "btrfs")
-     (options "subvol=@gnu,compress=zstd"))
+    (mount-point "/gnu")
+    (device "/dev/mapper/cryptroot")
+    (type "btrfs")
+    (options "subvol=@gnu,compress=zstd"))
    %base-file-systems))
 
  (swap-devices
@@ -70,4 +71,5 @@
    (list
     (guix-home-config
      (home-environment
-      (services common-home-services)))))))
+      (services (cons* (service home-games-service-type)
+                       common-home-services))))))))

@@ -9,7 +9,7 @@
   #:export (home-desktop-service-type))
 
 (use-package-modules
- admin algebra aspell compression curl disk fonts fontutils freedesktop gimp
+ admin algebra aspell backup compression curl disk fonts fontutils freedesktop gimp
  glib gnome gnome-xyz gstreamer kde-frameworks linux music package-management
  emacs vim texlive password-utils pdf pulseaudio shellutils ssh syncthing
  terminals image-viewers video rsync rust rust-apps web-browsers
